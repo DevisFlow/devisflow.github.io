@@ -1,0 +1,64 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inscription | DevisFlow</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="login-container">
+    <h1>Créer un compte</h1>
+    <p>Bienvenue sur DevisFlow !</p>
+
+    <form id="register-form">
+      <label for="name">Nom de l'entreprise</label>
+      <input id="name" type="text" required placeholder="Mon entreprise">
+
+      <label for="email">Adresse e-mail</label>
+      <input id="email" type="email" required placeholder="toi@exemple.fr">
+
+      <label for="password">Mot de passe</label>
+      <input id="password" type="password" required minlength="8"
+        placeholder="8 caractères minimum">
+
+      <button type="submit">Créer mon compte</button>
+    </form>
+
+    <p id="register-message" role="status"></p>
+    <p><a href="login.html">Déjà un compte ? Se connecter</a></p>
+  </main>
+
+<script type="module">
+  import { supabase } from "./auth.js";
+
+  const form = document.getElementById("register-form");
+  const message = document.getElementById("register-message");
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+
+    message.textContent = "Création du compte en cours...";
+
+    const { error } = await supabase.auth.signUp({
+      email,
+      password
+    });
+
+    if (error) {
+      message.textContent = error.message;
+      return;
+    }
+
+    message.textContent =
+      "Inscription envoyée ! Vérifie tes e-mails pour confirmer ton compte.";
+  });
+</script>
+</body>
+
+</body>
+</html>

@@ -1,109 +1,188 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0f172a">
-  <title>DevisFlow — Gestion des devis</title>
+  <title>DevisFlow - Gestion des devis</title>
   <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
-  <header class="topbar">
-    <a class="brand" href="#dashboard"><span class="brand-mark">D</span><span>Devis<span class="blue">Flow</span></span></a>
-    <div class="topbar-right"><span class="local-pill"><i></i> Prototype local</span></div>
+
+  <header class="header">
+    <div class="logo">Devis<span>Flow</span></div>
+    <p>Gestion simple et professionnelle de tes devis</p>
   </header>
 
-  <div class="app-shell">
-    <aside class="sidebar">
-      <div class="side-label">ESPACE DE TRAVAIL</div>
-      <a class="nav-link active" href="#dashboard"><span>▦</span> Tableau de bord</a>
-      <a class="nav-link" href="#create"><span>＋</span> Nouveau devis</a>
-      <a class="nav-link" href="#quotes"><span>▤</span> Mes devis</a>
-      <a class="nav-link" href="#clients"><span>♙</span> Clients</a>
-      <a class="nav-link" href="#templates"><span>▧</span> Modèles</a>
-      <div class="sidebar-bottom">
-        <div class="side-label">CONFIGURATION</div>
-        <a class="nav-link" href="#settings"><span>⚙</span> Paramètres</a>
-        <div class="sidebar-note">DevisFlow<br><small>Version de démonstration</small></div>
+  <nav class="navigation">
+    <a href="#dashboard">Tableau de bord</a>
+    <a href="#addQuoteSection">Ajouter un devis</a>
+    <a href="#quotesSection">Mes devis</a>
+    <a href="#clientsSection">Clients</a>
+    <a href="#settings">Paramètres</a>
+  </nav>
+
+  <main class="container">
+
+    <!-- TABLEAU DE BORD -->
+    <section class="panel" id="dashboard">
+      <h2>Tableau de bord</h2>
+
+      <div class="stats">
+        <div class="stat-card">
+          <p>Nombre de devis</p>
+          <h3 id="totalQuotes">0</h3>
+        </div>
+
+        <div class="stat-card">
+          <p>Montant total</p>
+          <h3 id="totalAmount">0 €</h3>
+        </div>
+
+        <div class="stat-card">
+          <p>Devis acceptés</p>
+          <h3 id="acceptedQuotes">0</h3>
+        </div>
       </div>
-    </aside>
+    </section>
 
-    <main class="main-content">
-      <section id="dashboard" class="page-section">
-        <div class="page-heading">
-          <div><p class="eyebrow">VUE D'ENSEMBLE</p><h1>Tableau de bord</h1><p class="muted">Bienvenue sur ton espace DevisFlow.</p></div>
-          <a class="button primary" href="#create">＋ Créer un devis</a>
+    <!-- AJOUTER UN DEVIS -->
+    <section class="panel" id="addQuoteSection">
+      <h2>Créer un devis</h2>
+
+      <form id="quoteForm">
+
+        <label for="client">Nom du client</label>
+        <input
+          id="client"
+          type="text"
+          placeholder="Nom du client"
+          required
+        >
+
+        <h3 class="subheading">Prestations</h3>
+
+        <div id="itemsContainer"></div>
+
+        <button type="button" id="addItemButton" class="secondary-button">
+          + Ajouter une prestation
+        </button>
+
+        <div class="total-preview">
+          <span>Total du devis :</span>
+          <strong id="quoteTotal">0,00 €</strong>
         </div>
-        <div class="stats-grid">
-          <article class="stat-card"><div class="stat-top"><span class="stat-icon">▤</span><span class="muted small">Tous les devis</span></div><strong id="statQuotes">0</strong><span class="stat-caption">Devis enregistrés</span></article>
-          <article class="stat-card"><div class="stat-top"><span class="stat-icon green">€</span><span class="muted small">Montant cumulé</span></div><strong id="statAmount">0 €</strong><span class="stat-caption">Valeur des devis</span></article>
-          <article class="stat-card"><div class="stat-top"><span class="stat-icon purple">✓</span><span class="muted small">Acceptés</span></div><strong id="statAccepted">0</strong><span class="stat-caption">Devis acceptés</span></article>
-          <article class="stat-card"><div class="stat-top"><span class="stat-icon orange">♙</span><span class="muted small">Clients</span></div><strong id="statClients">0</strong><span class="stat-caption">Clients enregistrés</span></article>
-        </div>
-        <div class="dashboard-grid">
-          <article class="panel">
-            <div class="panel-heading"><div><h2>Activité des devis</h2><p class="muted small">Répartition par statut</p></div></div>
-            <div id="statusChart" class="status-chart"></div>
-            <div id="statusLegend" class="chart-legend"></div>
-          </article>
-          <article class="panel">
-            <div class="panel-heading"><div><h2>Derniers devis</h2><p class="muted small">Tes dernières créations</p></div><a href="#quotes" class="text-link">Tout voir →</a></div>
-            <div id="recentQuotes" class="recent-list"><p class="empty">Aucun devis pour le moment.</p></div>
-          </article>
-        </div>
-      </section>
 
-      <section id="create" class="page-section">
-        <div class="page-heading"><div><p class="eyebrow">DOCUMENT COMMERCIAL</p><h1 id="formTitle">Créer un devis</h1><p class="muted">Ajoute un client et détaille les prestations.</p></div></div>
-        <form id="quoteForm" class="panel form-panel">
-          <input type="hidden" id="editingId">
-          <div class="form-grid">
-            <div class="field"><label for="clientSelect">Client</label><select id="clientSelect" required><option value="">Choisir un client</option></select></div>
-            <div class="field"><label for="quoteDate">Date du devis</label><input id="quoteDate" type="date" required></div>
-            <div class="field"><label for="validUntil">Valable jusqu'au</label><input id="validUntil" type="date" required></div>
-          </div>
-          <div class="section-divider"><h3>Prestations</h3><span class="muted small">Ajoute une ou plusieurs lignes</span></div>
-          <div class="line-head"><span>Description</span><span>Quantité</span><span>Prix unitaire (€)</span><span></span></div>
-          <div id="itemsContainer"></div>
-          <button type="button" id="addItem" class="button secondary add-line">＋ Ajouter une prestation</button>
-          <div class="totals-box">
-            <div class="field discount-field"><label for="discount">Remise (%)</label><input id="discount" type="number" min="0" max="100" step="0.01" value="0"></div>
-            <div class="totals-values"><div><span>Sous-total</span><strong id="subtotal">0,00 €</strong></div><div><span>Remise</span><strong id="discountAmount">− 0,00 €</strong></div><div class="grand-total"><span>Total</span><strong id="grandTotal">0,00 €</strong></div></div>
-          </div>
-          <div class="form-actions"><button type="button" id="cancelEdit" class="button secondary hidden">Annuler la modification</button><button type="submit" class="button primary" id="saveQuote">Enregistrer le devis</button></div>
-        </form>
-      </section>
+      
+<label for="date">Date du devis</label>
+<input id="date" type="date" required>
 
-      <section id="quotes" class="page-section">
-        <div class="page-heading"><div><p class="eyebrow">SUIVI COMMERCIAL</p><h1>Mes devis</h1><p class="muted">Retrouve et gère tous tes devis.</p></div><a class="button primary" href="#create">＋ Nouveau devis</a></div>
-        <div class="panel">
-          <div class="toolbar"><input id="quoteSearch" type="search" placeholder="Rechercher un numéro ou un client…"><select id="statusFilter"><option value="">Tous les statuts</option><option>En attente</option><option>Accepté</option><option>Refusé</option></select></div>
-          <div class="table-wrap"><table><thead><tr><th>Numéro</th><th>Client</th><th>Date</th><th>Total</th><th>Statut</th><th>Actions</th></tr></thead><tbody id="quotesTable"><tr><td colspan="6" class="empty">Aucun devis enregistré.</td></tr></tbody></table></div>
-        </div>
-      </section>
+<label for="validUntil">Date de validité du devis</label>
+<input id="validUntil" type="date" required>
 
-      <section id="clients" class="page-section">
-        <div class="page-heading"><div><p class="eyebrow">CARNET D'ADRESSES</p><h1>Mes clients</h1><p class="muted">Centralise les coordonnées et l'historique de tes clients.</p></div></div>
-        <div class="client-layout">
-          <form id="clientForm" class="panel client-form"><h2 id="clientFormTitle">Ajouter un client</h2><input type="hidden" id="clientId"><div class="field"><label for="clientName">Nom / entreprise</label><input id="clientName" required placeholder="Ex. Atelier Martin"></div><div class="field"><label for="clientEmail">E-mail</label><input id="clientEmail" type="email" placeholder="contact@exemple.fr"></div><div class="field"><label for="clientPhone">Téléphone</label><input id="clientPhone" type="tel" placeholder="06 00 00 00 00"></div><div class="field"><label for="clientAddress">Adresse</label><textarea id="clientAddress" rows="2" placeholder="Adresse du client"></textarea></div><div class="form-actions"><button class="button primary" type="submit">Enregistrer le client</button></div></form>
-          <div id="clientsList" class="client-list"></div>
-        </div>
-      </section>
+<label for="discount">Remise (%)</label>
+<input
+  id="discount"
+  type="number"
+  min="0"
+  max="100"
+  step="0.01"
+  value="0"
+  placeholder="Ex : 10"
+>
 
-      <section id="templates" class="page-section">
-        <div class="page-heading"><div><p class="eyebrow">POUR GAGNER DU TEMPS</p><h1>Modèles de prestations</h1><p class="muted">Enregistre des prestations fréquentes et ajoute-les à tes devis en un clic.</p></div></div>
-        <form id="templateForm" class="panel template-form"><div class="form-grid"><div class="field"><label for="templateName">Nom de la prestation</label><input id="templateName" required placeholder="Ex. Maintenance mensuelle"></div><div class="field"><label for="templatePrice">Prix unitaire (€)</label><input id="templatePrice" type="number" min="0" step="0.01" required placeholder="50"></div></div><button class="button primary" type="submit">＋ Enregistrer le modèle</button></form>
-        <div id="templatesList" class="template-list"></div>
-      </section>
+        <button type="submit" class="main-button">
+          Créer le devis
+        </button>
 
-      <section id="settings" class="page-section">
-        <div class="page-heading"><div><p class="eyebrow">PERSONNALISATION</p><h1>Paramètres</h1><p class="muted">Informations affichées sur tes documents PDF.</p></div></div>
-        <form id="settingsForm" class="panel settings-form"><div class="form-grid"><div class="field"><label for="companyName">Nom de l'entreprise</label><input id="companyName" placeholder="Nom de ton entreprise"></div><div class="field"><label for="companyEmail">E-mail</label><input id="companyEmail" type="email" placeholder="contact@exemple.fr"></div><div class="field"><label for="companyPhone">Téléphone</label><input id="companyPhone" placeholder="06 00 00 00 00"></div><div class="field full"><label for="companyAddress">Adresse</label><textarea id="companyAddress" rows="2" placeholder="Adresse de l'entreprise"></textarea></div></div><button class="button primary" type="submit">Enregistrer les paramètres</button><p id="settingsMessage" class="success-message" aria-live="polite"></p></form>
-        <div class="notice"><strong>À savoir</strong><p>Cette version est un prototype local : les données restent dans ce navigateur sur cet ordinateur. Utilise des informations fictives pour tes essais. Il ne s'agit pas encore d'un service en ligne sécurisé ou d'un outil de facturation conforme.</p></div>
-      </section>
-      <footer>DevisFlow <span>•</span> Prototype en développement</footer>
-    </main>
-  </div>
+      </form>
+    </section>
+
+    <!-- MES DEVIS -->
+    <section class="panel" id="quotesSection">
+      <h2>Mes devis</h2>
+
+      <input
+        id="searchQuote"
+        type="search"
+        placeholder="Rechercher un client..."
+      >
+
+      <div id="quotes">
+        <p>Aucun devis pour le moment.</p>
+      </div>
+    </section>
+
+    <!-- CLIENTS -->
+    <section class="panel" id="clientsSection">
+      <h2>Mes clients</h2>
+
+      <form id="clientForm">
+        <label for="newClient">Nom du client</label>
+        <input
+          id="newClient"
+          type="text"
+          placeholder="Nom du nouveau client"
+          required
+        >
+
+        <button type="submit">+ Ajouter le client</button>
+      </form>
+
+      <div id="clients">
+        <p>Aucun client pour le moment.</p>
+      </div>
+    </section>
+
+    <!-- PARAMÈTRES -->
+    <section class="panel" id="settings">
+      <h2>Paramètres de l'entreprise</h2>
+
+      <form id="companyForm">
+
+        <label for="companyName">Nom de l'entreprise</label>
+        <input
+          id="companyName"
+          type="text"
+          placeholder="Nom de ton entreprise"
+        >
+
+        <label for="companyAddress">Adresse</label>
+        <input
+          id="companyAddress"
+          type="text"
+          placeholder="Adresse de l'entreprise"
+        >
+
+        <label for="companyEmail">E-mail</label>
+        <input
+          id="companyEmail"
+          type="email"
+          placeholder="contact@exemple.fr"
+        >
+
+        <label for="companyPhone">Téléphone</label>
+        <input
+          id="companyPhone"
+          type="tel"
+          placeholder="06 00 00 00 00"
+        >
+
+        <button type="submit">Enregistrer les paramètres</button>
+
+        <p id="companyMessage" aria-live="polite"></p>
+
+      </form>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>DevisFlow - Prototype en développement</p>
+  </footer>
+
   <script src="script.js"></script>
+<script type="module" src="auth.js"></script>
 </body>
 </html>
