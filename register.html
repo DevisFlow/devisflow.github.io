@@ -28,37 +28,48 @@
 
     <p id="register-message" role="status"></p>
     <p><a href="login.html">Déjà un compte ? Se connecter</a></p>
+    <p><a href="index.html">Retour à l'accueil</a></p>
   </main>
 
-<script type="module">
-  import { supabase } from "./auth.js";
+  <script type="module">
+    import { supabase } from "./auth.js";
 
-  const form = document.getElementById("register-form");
-  const message = document.getElementById("register-message");
+    const form = document.getElementById("register-form");
+    const message = document.getElementById("register-message");
 
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
 
-    const email = document.getElementById("email").value;
-    const password = document.getElementById("password").value;
+      const companyName = document.getElementById("name").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
 
-    message.textContent = "Création du compte en cours...";
+      message.textContent = "Création du compte en cours...";
 
-    const { error } = await supabase.auth.signUp({
-      email,
-      password
+      try {
+        const { data, error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            data: {
+              company_name: companyName
+            }
+          }
+        });
+
+        if (error) {
+          message.textContent = "Erreur : " + error.message;
+          return;
+        }
+
+        message.textContent =
+          "Inscription envoyée ! Vérifie tes e-mails pour confirmer ton compte.";
+
+      } catch (error) {
+        message.textContent = "Une erreur est survenue. Réessaie plus tard.";
+        console.error(error);
+      }
     });
-
-    if (error) {
-      message.textContent = error.message;
-      return;
-    }
-
-    message.textContent =
-      "Inscription envoyée ! Vérifie tes e-mails pour confirmer ton compte.";
-  });
-</script>
-</body>
-
+  </script>
 </body>
 </html>
