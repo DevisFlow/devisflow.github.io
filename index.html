@@ -4,6 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111827">
   <title>DevisFlow - Gestion des devis</title>
   <link rel="stylesheet" href="style.css">
 </head>
@@ -12,57 +13,97 @@
 
   <header class="header">
     <div class="logo">Devis<span>Flow</span></div>
-    <p>Gestion simple et professionnelle de tes devis</p>
+    <p>La gestion de tes devis, simplement.</p>
   </header>
 
   <nav class="navigation">
     <a href="#dashboard">Tableau de bord</a>
-    <a href="#addQuoteSection">Ajouter un devis</a>
+    <a href="#addQuoteSection">Créer un devis</a>
     <a href="#quotesSection">Mes devis</a>
-    <a href="#clientsSection">Clients</a>
+    <a href="#clientsSection">Mes clients</a>
     <a href="#settings">Paramètres</a>
   </nav>
 
   <main class="container">
 
     <!-- TABLEAU DE BORD -->
-    <section class="panel" id="dashboard">
-      <h2>Tableau de bord</h2>
+    <section class="panel dashboard-panel" id="dashboard">
+
+      <div class="dashboard-welcome">
+        <div>
+          <span class="dashboard-eyebrow">TON ESPACE DE GESTION</span>
+          <h2>Bienvenue sur DevisFlow 👋</h2>
+          <p>Voici un aperçu de ton activité.</p>
+        </div>
+        <div class="dashboard-date" id="dashboardDate"></div>
+      </div>
+
+      <h3 class="dashboard-section-title">Vue d'ensemble</h3>
 
       <div class="stats">
         <div class="stat-card">
           <p>Nombre de devis</p>
           <h3 id="totalQuotes">0</h3>
+          <span class="stat-detail">Tous tes devis</span>
         </div>
 
         <div class="stat-card">
           <p>Montant total</p>
           <h3 id="totalAmount">0 €</h3>
+          <span class="stat-detail">Tous statuts confondus</span>
         </div>
 
         <div class="stat-card">
           <p>Devis acceptés</p>
           <h3 id="acceptedQuotes">0</h3>
+          <span class="stat-detail">Devis validés</span>
+        </div>
+
+        <div class="stat-card">
+          <p>En attente</p>
+          <h3 id="pendingQuotes">0</h3>
+          <span class="stat-detail">À suivre</span>
+        </div>
+
+        <div class="stat-card">
+          <p>Chiffre d'affaires accepté</p>
+          <h3 id="acceptedAmount">0 €</h3>
+          <span class="stat-detail">Total des devis acceptés</span>
+        </div>
+
+        <div class="stat-card">
+          <p>Taux d'acceptation</p>
+          <h3 id="acceptanceRate">0 %</h3>
+          <span class="stat-detail">Parmi tous les devis</span>
         </div>
       </div>
+
+      <div class="dashboard-activity">
+        <div class="activity-heading">
+          <div>
+            <h3>Activité récente</h3>
+            <p>Les derniers devis enregistrés</p>
+          </div>
+          <a href="#quotesSection">Voir tous les devis →</a>
+        </div>
+
+        <div id="recentActivity">
+          <p class="activity-empty">Chargement de ton activité...</p>
+        </div>
+      </div>
+
     </section>
 
-    <!-- AJOUTER UN DEVIS -->
+    <!-- CRÉATION DE DEVIS -->
     <section class="panel" id="addQuoteSection">
       <h2>Créer un devis</h2>
 
       <form id="quoteForm">
 
         <label for="client">Nom du client</label>
-        <input
-          id="client"
-          type="text"
-          placeholder="Nom du client"
-          required
-        >
+        <input id="client" type="text" placeholder="Nom du client" required>
 
         <h3 class="subheading">Prestations</h3>
-
         <div id="itemsContainer"></div>
 
         <button type="button" id="addItemButton" class="secondary-button">
@@ -74,39 +115,27 @@
           <strong id="quoteTotal">0,00 €</strong>
         </div>
 
-      
-<label for="date">Date du devis</label>
-<input id="date" type="date" required>
+        <label for="date">Date du devis</label>
+        <input id="date" type="date" required>
 
-<label for="validUntil">Date de validité du devis</label>
-<input id="validUntil" type="date" required>
+        <label for="validUntil">Date de validité</label>
+        <input id="validUntil" type="date" required>
 
-<label for="discount">Remise (%)</label>
-<input
-  id="discount"
-  type="number"
-  min="0"
-  max="100"
-  step="0.01"
-  value="0"
-  placeholder="Ex : 10"
->
+        <label for="discount">Remise (%)</label>
+        <input id="discount" type="number" min="0" max="100" step="0.01" value="0">
 
-        <button type="submit" class="main-button">
-          Créer le devis
-        </button>
-
+        <button type="submit" class="main-button">Créer le devis</button>
       </form>
     </section>
 
-    <!-- MES DEVIS -->
+    <!-- LISTE DES DEVIS -->
     <section class="panel" id="quotesSection">
       <h2>Mes devis</h2>
 
       <input
         id="searchQuote"
         type="search"
-        placeholder="Rechercher un client..."
+        placeholder="Rechercher un client ou un numéro de devis..."
       >
 
       <div id="quotes">
@@ -114,104 +143,69 @@
       </div>
     </section>
 
-  
-<!-- CLIENTS -->
-<section class="panel" id="clientsSection">
-  <h2>Mes clients</h2>
+    <!-- GESTION DES CLIENTS -->
+    <section class="panel" id="clientsSection">
+      <h2>Mes clients</h2>
 
-  <form id="clientForm">
-    <label for="newClient">Nom du client</label>
-    <input
-      id="newClient"
-      type="text"
-      placeholder="Nom du client"
-      required
-    >
+      <p class="section-description">
+        Ajoute et retrouve facilement les informations de tes clients.
+      </p>
 
-    <label for="clientEmail">E-mail</label>
-    <input
-      id="clientEmail"
-      type="email"
-      placeholder="client@exemple.fr"
-    >
+      <form id="clientForm">
+        <label for="newClient">Nom du client *</label>
+        <input id="newClient" type="text" placeholder="Ex : Jean Dupont" required>
 
-    <label for="clientPhone">Téléphone</label>
-    <input
-      id="clientPhone"
-      type="tel"
-      placeholder="06 00 00 00 00"
-    >
+        <label for="clientEmail">Adresse e-mail</label>
+        <input id="clientEmail" type="email" placeholder="jean@exemple.fr">
 
-    <label for="clientAddress">Adresse</label>
-    <textarea
-      id="clientAddress"
-      placeholder="Adresse du client"
-      rows="3"
-    ></textarea>
+        <label for="clientPhone">Téléphone</label>
+        <input id="clientPhone" type="tel" placeholder="06 00 00 00 00">
 
-    <button type="submit">+ Ajouter le client</button>
-  </form>
+        <label for="clientAddress">Adresse postale</label>
+        <textarea id="clientAddress" rows="3" placeholder="Adresse du client"></textarea>
 
-  <input
-    id="searchClient"
-    type="search"
-    placeholder="Rechercher un client..."
-  >
+        <button type="submit" class="main-button">+ Enregistrer le client</button>
+      </form>
 
-  <div id="clients">
-    <p>Aucun client pour le moment.</p>
-  </div>
-</section>
+      <h3 class="subheading">Répertoire clients</h3>
 
+      <input id="searchClient" type="search" placeholder="Rechercher un client...">
 
-    <!-- PARAMÈTRES -->
+      <div id="clients">
+        <p>Aucun client pour le moment.</p>
+      </div>
+    </section>
+
+    <!-- PARAMÈTRES ENTREPRISE -->
     <section class="panel" id="settings">
       <h2>Paramètres de l'entreprise</h2>
 
       <form id="companyForm">
-
         <label for="companyName">Nom de l'entreprise</label>
-        <input
-          id="companyName"
-          type="text"
-          placeholder="Nom de ton entreprise"
-        >
+        <input id="companyName" type="text" placeholder="Nom de ton entreprise">
 
         <label for="companyAddress">Adresse</label>
-        <input
-          id="companyAddress"
-          type="text"
-          placeholder="Adresse de l'entreprise"
-        >
+        <input id="companyAddress" type="text" placeholder="Adresse de l'entreprise">
 
         <label for="companyEmail">E-mail</label>
-        <input
-          id="companyEmail"
-          type="email"
-          placeholder="contact@exemple.fr"
-        >
+        <input id="companyEmail" type="email" placeholder="contact@exemple.fr">
 
         <label for="companyPhone">Téléphone</label>
-        <input
-          id="companyPhone"
-          type="tel"
-          placeholder="06 00 00 00 00"
-        >
+        <input id="companyPhone" type="tel" placeholder="06 00 00 00 00">
 
-        <button type="submit">Enregistrer les paramètres</button>
-
+        <button type="submit" class="main-button">Enregistrer les paramètres</button>
         <p id="companyMessage" aria-live="polite"></p>
-
       </form>
     </section>
 
   </main>
 
   <footer>
-    <p>DevisFlow - Prototype en développement</p>
+    <p>DevisFlow © 2026 - Prototype en développement</p>
+    <p>Application en cours de construction.</p>
   </footer>
 
   <script src="script.js"></script>
-<script type="module" src="auth.js"></script>
+
 </body>
 </html>
