@@ -114,26 +114,55 @@
       </div>
     </section>
 
-    <!-- CLIENTS -->
-    <section class="panel" id="clientsSection">
-      <h2>Mes clients</h2>
+  
+<!-- CLIENTS -->
+<section class="panel" id="clientsSection">
+  <h2>Mes clients</h2>
 
-      <form id="clientForm">
-        <label for="newClient">Nom du client</label>
-        <input
-          id="newClient"
-          type="text"
-          placeholder="Nom du nouveau client"
-          required
-        >
+  <form id="clientForm">
+    <label for="newClient">Nom du client</label>
+    <input
+      id="newClient"
+      type="text"
+      placeholder="Nom du client"
+      required
+    >
 
-        <button type="submit">+ Ajouter le client</button>
-      </form>
+    <label for="clientEmail">E-mail</label>
+    <input
+      id="clientEmail"
+      type="email"
+      placeholder="client@exemple.fr"
+    >
 
-      <div id="clients">
-        <p>Aucun client pour le moment.</p>
-      </div>
-    </section>
+    <label for="clientPhone">Téléphone</label>
+    <input
+      id="clientPhone"
+      type="tel"
+      placeholder="06 00 00 00 00"
+    >
+
+    <label for="clientAddress">Adresse</label>
+    <textarea
+      id="clientAddress"
+      placeholder="Adresse du client"
+      rows="3"
+    ></textarea>
+
+    <button type="submit">+ Ajouter le client</button>
+  </form>
+
+  <input
+    id="searchClient"
+    type="search"
+    placeholder="Rechercher un client..."
+  >
+
+  <div id="clients">
+    <p>Aucun client pour le moment.</p>
+  </div>
+</section>
+
 
     <!-- PARAMÈTRES -->
     <section class="panel" id="settings">
