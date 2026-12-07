@@ -287,8 +287,24 @@ ${getCompanySettings().name || "Votre entreprise"}`;
 
     copyButton.addEventListener("click", async () => {
       try {
-        await navigator.clipboard.writeText(textarea.value);
-        notify("Message copié ! Tu peux le coller dans ton e-mail.");
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(textarea.value);
+          notify("Message copié ! Tu peux le coller dans ton e-mail.");
+        } else {
+          textarea.focus();
+          textarea.select();
+
+          const copied = document.execCommand("copy");
+
+          if (copied) {
+            notify("Message copié !");
+          } else {
+            notify(
+              "Sélectionne le message et copie-le manuellement.",
+              "info"
+            );
+          }
+        }
       } catch {
         textarea.focus();
         textarea.select();
@@ -368,7 +384,8 @@ ${getCompanySettings().name || "Votre entreprise"}`;
 
       const date = getLocalDate(quote.createdAt || quote.date);
 
-      return date && getDayDifference(date) >= 7;
+      // Relance après 7 jours sans réponse.
+      return date && -getDayDifference(date) >= 7;
     });
 
     const expiringQuotes = quotes.filter(quote => {
@@ -382,6 +399,7 @@ ${getCompanySettings().name || "Votre entreprise"}`;
 
       const difference = getDayDifference(date);
 
+      // Alerte si le devis expire aujourd'hui ou dans les 7 jours.
       return difference >= 0 && difference <= 7;
     });
 
@@ -415,7 +433,7 @@ ${getCompanySettings().name || "Votre entreprise"}`;
           );
 
           date.textContent =
-            `En attente depuis ${getDayDifference(created)} jours`;
+            `En attente depuis ${-getDayDifference(created)} jours`;
         } else {
           const expiry = getLocalDate(quote.validUntil);
           const days = getDayDifference(expiry);
@@ -1224,6 +1242,7 @@ ${getCompanySettings().name || "Votre entreprise"}`;
     if (!filtered.length) {
       quotesContainer.textContent = "Aucun devis trouvé.";
       updateStats();
+      updateReminders();
       return;
     }
 
@@ -1320,6 +1339,7 @@ ${getCompanySettings().name || "Votre entreprise"}`;
     });
 
     updateStats();
+    updateReminders();
   }
 
   searchQuote?.addEventListener("input", displayQuotes);
