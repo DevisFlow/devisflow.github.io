@@ -68,7 +68,19 @@
   }
 
   function formatDate(value) {
-    
+    if (!value) return "Date inconnue";
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) return String(value);
+
+    return date.toLocaleDateString("fr-FR", {
+      day: "2-digit",
+      month: "long",
+      year: "numeric"
+    });
+  }
+
   // =====================================
   // RELANCES DE DEVIS
   // =====================================
@@ -212,6 +224,20 @@
         border-radius: 8px;
         cursor: pointer;
       }
+
+      @media (max-width: 500px) {
+        .df-reminders {
+          padding: 16px;
+        }
+
+        .df-reminder-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .df-reminder-modal {
+          padding: 18px;
+        }
+      }
     `;
 
     document.head.appendChild(style);
@@ -238,12 +264,15 @@ ${getCompanySettings().name || "Votre entreprise"}`;
 
     const modal = document.createElement("div");
     modal.className = "df-reminder-modal";
+    modal.setAttribute("role", "dialog");
+    modal.setAttribute("aria-modal", "true");
 
     const title = document.createElement("h2");
     title.textContent = "Préparer une relance";
 
     const description = document.createElement("p");
-    description.textContent = "Tu peux modifier le message avant de le copier.";
+    description.textContent =
+      "Tu peux modifier le message avant de le copier.";
 
     const textarea = document.createElement("textarea");
     textarea.value = message;
@@ -263,7 +292,10 @@ ${getCompanySettings().name || "Votre entreprise"}`;
       } catch {
         textarea.focus();
         textarea.select();
-        notify("Sélectionne le message et copie-le manuellement.", "info");
+        notify(
+          "Sélectionne le message et copie-le manuellement.",
+          "info"
+        );
       }
     });
 
@@ -272,6 +304,7 @@ ${getCompanySettings().name || "Votre entreprise"}`;
     }
 
     closeButton.addEventListener("click", close);
+
     overlay.addEventListener("click", event => {
       if (event.target === overlay) close();
     });
@@ -292,8 +325,8 @@ ${getCompanySettings().name || "Votre entreprise"}`;
   function updateReminders() {
     installReminderStyles();
 
-    const quotesContainerParent = quotesContainer.parentElement;
-    if (!quotesContainerParent) return;
+    const parent = quotesContainer.parentElement;
+    if (!parent) return;
 
     let panel = document.getElementById("df-reminders");
 
@@ -307,11 +340,13 @@ ${getCompanySettings().name || "Votre entreprise"}`;
         <p class="df-reminder-subtitle">
           Repère les devis à relancer et prépare tes messages en un clic.
         </p>
+
         <div class="df-reminder-grid">
           <div class="df-reminder-card">
             <h3>⏳ Devis en attente</h3>
             <div class="df-reminder-pending"></div>
           </div>
+
           <div class="df-reminder-card">
             <h3>📅 Bientôt expirés</h3>
             <div class="df-reminder-expiring"></div>
@@ -319,26 +354,34 @@ ${getCompanySettings().name || "Votre entreprise"}`;
         </div>
       `;
 
-      quotesContainerParent.insertBefore(panel, quotesContainer);
+      parent.insertBefore(panel, quotesContainer);
     }
 
-    const pendingContainer = panel.querySelector(".df-reminder-pending");
-    const expiringContainer = panel.querySelector(".df-reminder-expiring");
+    const pendingContainer =
+      panel.querySelector(".df-reminder-pending");
+
+    const expiringContainer =
+      panel.querySelector(".df-reminder-expiring");
 
     const pendingQuotes = quotes.filter(quote => {
       if (quote.status !== "En attente") return false;
 
       const date = getLocalDate(quote.createdAt || quote.date);
+
       return date && getDayDifference(date) >= 7;
     });
 
     const expiringQuotes = quotes.filter(quote => {
-      if (quote.status !== "En attente" || !quote.validUntil) return false;
+      if (quote.status !== "En attente" || !quote.validUntil) {
+        return false;
+      }
 
       const date = getLocalDate(quote.validUntil);
+
       if (!date) return false;
 
       const difference = getDayDifference(date);
+
       return difference >= 0 && difference <= 7;
     });
 
@@ -361,16 +404,22 @@ ${getCompanySettings().name || "Votre entreprise"}`;
         name.textContent = quote.client;
 
         const details = document.createElement("p");
-        details.textContent = `${quote.number} · ${money(quote.total)}`;
+        details.textContent =
+          `${quote.number} · ${money(quote.total)}`;
 
         const date = document.createElement("p");
 
         if (type === "pending") {
-          const created = getLocalDate(quote.createdAt || quote.date);
-          date.textContent = `En attente depuis ${getDayDifference(created)} jours`;
+          const created = getLocalDate(
+            quote.createdAt || quote.date
+          );
+
+          date.textContent =
+            `En attente depuis ${getDayDifference(created)} jours`;
         } else {
           const expiry = getLocalDate(quote.validUntil);
           const days = getDayDifference(expiry);
+
           date.textContent = days === 0
             ? "Expire aujourd'hui"
             : `Expire dans ${days} jour(s)`;
@@ -378,32 +427,31 @@ ${getCompanySettings().name || "Votre entreprise"}`;
 
         const button = document.createElement("button");
         button.textContent = "✉️ Préparer une relance";
-        button.addEventListener("click", () => showReminderMessage(quote));
+
+        button.addEventListener("click", () => {
+          showReminderMessage(quote);
+        });
 
         item.append(name, details, date, button);
         container.appendChild(item);
       });
     }
 
-    renderReminderList(pendingContainer, pendingQuotes, "pending");
-    renderReminderList(expiringContainer, expiringQuotes, "expiring");
-  }
+    renderReminderList(
+      pendingContainer,
+      pendingQuotes,
+      "pending"
+    );
 
-    if (!value) return "Date inconnue";
-
-    const date = new Date(value);
-
-    if (Number.isNaN(date.getTime())) return String(value);
-
-    return date.toLocaleDateString("fr-FR", {
-      day: "2-digit",
-      month: "long",
-      year: "numeric"
-    });
+    renderReminderList(
+      expiringContainer,
+      expiringQuotes,
+      "expiring"
+    );
   }
 
   // =====================================
-  // NOUVEAU SYSTEME DE NOTIFICATIONS
+  // NOTIFICATIONS ET FENETRES
   // =====================================
 
   function installNotificationStyles() {
@@ -855,6 +903,7 @@ ${getCompanySettings().name || "Votre entreprise"}`;
     displayQuotes();
     displayClients();
     updateStats();
+    updateReminders();
   }
 
   // =====================================
@@ -1226,6 +1275,7 @@ ${getCompanySettings().name || "Votre entreprise"}`;
 
         quote.status = status.value;
         updateStats();
+        updateReminders();
         displayClients();
         notify("Le statut du devis a été mis à jour.");
       });
