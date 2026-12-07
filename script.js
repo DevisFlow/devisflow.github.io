@@ -28,7 +28,6 @@
   const itemsContainer = document.getElementById("itemsContainer");
   const addItemButton = document.getElementById("addItemButton");
   const quoteTotal = document.getElementById("quoteTotal");
-
   const clientForm = document.getElementById("clientForm");
   const searchClient = document.getElementById("searchClient");
 
@@ -63,10 +62,9 @@
   }
 
   function calculateTotal(items) {
-    return items.reduce((total, item) => {
-      return total +
-        Number(item.quantity) * Number(item.unitPrice);
-    }, 0);
+    return items.reduce((total, item) =>
+      total + Number(item.quantity) * Number(item.unitPrice), 0
+    );
   }
 
   function formatDate(value) {
@@ -74,9 +72,7 @@
 
     const date = new Date(value);
 
-    if (Number.isNaN(date.getTime())) {
-      return String(value);
-    }
+    if (Number.isNaN(date.getTime())) return String(value);
 
     return date.toLocaleDateString("fr-FR", {
       day: "2-digit",
@@ -85,10 +81,415 @@
     });
   }
 
+  // =====================================
+  // NOUVEAU SYSTEME DE NOTIFICATIONS
+  // =====================================
+
+  function installNotificationStyles() {
+    if (document.getElementById("devisflow-notification-styles")) return;
+
+    const style = document.createElement("style");
+    style.id = "devisflow-notification-styles";
+
+    style.textContent = `
+      .df-toast-container {
+        position: fixed;
+        top: 22px;
+        right: 22px;
+        z-index: 100000;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        width: min(370px, calc(100vw - 32px));
+        pointer-events: none;
+      }
+
+      .df-toast {
+        display: flex;
+        align-items: flex-start;
+        gap: 13px;
+        padding: 17px 18px;
+        background: #172338;
+        border: 1px solid #334b6d;
+        border-radius: 14px;
+        color: #f8fafc;
+        box-shadow: 0 15px 40px rgba(0,0,0,.35);
+        animation: dfToastIn .3s ease;
+        pointer-events: auto;
+      }
+
+      .df-toast-icon {
+        font-size: 20px;
+        line-height: 1.3;
+      }
+
+      .df-toast-content {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .df-toast-title {
+        font-weight: bold;
+        margin-bottom: 3px;
+        color: #f8fafc;
+      }
+
+      .df-toast-message {
+        font-size: 13px;
+        color: #cbd5e1;
+        overflow-wrap: anywhere;
+      }
+
+      .df-toast.success { border-left: 4px solid #22c55e; }
+      .df-toast.error { border-left: 4px solid #ef4444; }
+      .df-toast.info { border-left: 4px solid #3b82f6; }
+      .df-toast.warning { border-left: 4px solid #f59e0b; }
+
+      .df-dialog-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 100001;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 18px;
+        background: rgba(2, 6, 23, .78);
+        backdrop-filter: blur(7px);
+        animation: dfFadeIn .2s ease;
+      }
+
+      .df-dialog {
+        width: min(440px, 100%);
+        max-height: 90vh;
+        overflow-y: auto;
+        padding: 27px;
+        background: #172338;
+        color: #f8fafc;
+        border: 1px solid #334b6d;
+        border-radius: 18px;
+        box-shadow: 0 25px 70px rgba(0,0,0,.45);
+        animation: dfDialogIn .25s ease;
+      }
+
+      .df-dialog-icon {
+        width: 45px;
+        height: 45px;
+        display: grid;
+        place-items: center;
+        margin-bottom: 17px;
+        border-radius: 13px;
+        background: #263b5d;
+        font-size: 22px;
+      }
+
+      .df-dialog h3 {
+        margin: 0 0 9px;
+        color: #f8fafc;
+        font-size: 21px;
+      }
+
+      .df-dialog-message {
+        margin-bottom: 20px;
+        color: #94a3b8;
+        font-size: 14px;
+        line-height: 1.6;
+      }
+
+      .df-dialog-fields {
+        display: flex;
+        flex-direction: column;
+        gap: 13px;
+        margin: 18px 0;
+      }
+
+      .df-dialog-fields label {
+        display: block;
+        margin-bottom: 6px;
+        color: #cbd5e1;
+        font-size: 13px;
+      }
+
+      .df-dialog-fields input {
+        width: 100%;
+        padding: 12px;
+        background: #101a2d;
+        color: white;
+        border: 1px solid #40516c;
+        border-radius: 9px;
+        font-size: 14px;
+      }
+
+      .df-dialog-fields input:focus {
+        outline: none;
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 3px rgba(59,130,246,.15);
+      }
+
+      .df-dialog-actions {
+        display: flex;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 22px;
+      }
+
+      .df-dialog-actions button {
+        min-width: 105px;
+        padding: 11px 16px;
+        border-radius: 9px;
+        font-weight: bold;
+        cursor: pointer;
+      }
+
+      .df-dialog-cancel {
+        background: #334155;
+        color: #e2e8f0;
+      }
+
+      .df-dialog-cancel:hover {
+        background: #475569;
+      }
+
+      .df-dialog-confirm {
+        background: #2563eb;
+        color: white;
+      }
+
+      .df-dialog-confirm:hover {
+        background: #1d4ed8;
+      }
+
+      .df-dialog-danger {
+        background: #dc2626;
+        color: white;
+      }
+
+      .df-dialog-danger:hover {
+        background: #b91c1c;
+      }
+
+      @keyframes dfToastIn {
+        from { opacity: 0; transform: translateX(25px); }
+        to { opacity: 1; transform: translateX(0); }
+      }
+
+      @keyframes dfFadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+
+      @keyframes dfDialogIn {
+        from { opacity: 0; transform: translateY(12px) scale(.98); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+
+      @media (max-width: 500px) {
+        .df-toast-container {
+          top: 12px;
+          right: 12px;
+          width: calc(100vw - 24px);
+        }
+
+        .df-dialog {
+          padding: 22px;
+        }
+
+        .df-dialog-actions {
+          flex-direction: column-reverse;
+        }
+
+        .df-dialog-actions button {
+          width: 100%;
+        }
+      }
+    `;
+
+    document.head.appendChild(style);
+  }
+
+  installNotificationStyles();
+
+  function notify(message, type = "success", title = "") {
+    let container = document.querySelector(".df-toast-container");
+
+    if (!container) {
+      container = document.createElement("div");
+      container.className = "df-toast-container";
+      document.body.appendChild(container);
+    }
+
+    const settings = {
+      success: { icon: "✓", title: "Succès" },
+      error: { icon: "✕", title: "Une erreur est survenue" },
+      info: { icon: "ℹ", title: "Information" },
+      warning: { icon: "⚠", title: "Attention" }
+    };
+
+    const config = settings[type] || settings.info;
+
+    const toast = document.createElement("div");
+    toast.className = `df-toast ${type}`;
+
+    const icon = document.createElement("span");
+    icon.className = "df-toast-icon";
+    icon.textContent = config.icon;
+
+    const content = document.createElement("div");
+    content.className = "df-toast-content";
+
+    const heading = document.createElement("div");
+    heading.className = "df-toast-title";
+    heading.textContent = title || config.title;
+
+    const text = document.createElement("div");
+    text.className = "df-toast-message";
+    text.textContent = message;
+
+    content.append(heading, text);
+    toast.append(icon, content);
+    container.appendChild(toast);
+
+    setTimeout(() => {
+      toast.style.opacity = "0";
+      toast.style.transform = "translateX(20px)";
+      toast.style.transition = ".25s ease";
+
+      setTimeout(() => toast.remove(), 300);
+    }, 4000);
+  }
+
+  function customDialog({
+    title,
+    message,
+    icon = "💬",
+    confirmText = "Confirmer",
+    cancelText = "Annuler",
+    danger = false,
+    fields = []
+  }) {
+    return new Promise(resolve => {
+      const overlay = document.createElement("div");
+      overlay.className = "df-dialog-overlay";
+
+      const dialog = document.createElement("div");
+      dialog.className = "df-dialog";
+      dialog.setAttribute("role", "dialog");
+      dialog.setAttribute("aria-modal", "true");
+
+      const fieldsHTML = fields.map((field, index) => `
+        <div>
+          <label for="df-dialog-field-${index}">
+            ${escapeHTML(field.label)}
+          </label>
+          <input
+            id="df-dialog-field-${index}"
+            type="${escapeHTML(field.type || "text")}"
+            value="${escapeHTML(field.value || "")}"
+            placeholder="${escapeHTML(field.placeholder || "")}"
+            ${field.required ? "required" : ""}
+          >
+        </div>
+      `).join("");
+
+      dialog.innerHTML = `
+        <div class="df-dialog-icon">${escapeHTML(icon)}</div>
+        <h3>${escapeHTML(title)}</h3>
+        <div class="df-dialog-message">${escapeHTML(message)}</div>
+        ${fields.length ? `<div class="df-dialog-fields">${fieldsHTML}</div>` : ""}
+        <div class="df-dialog-actions">
+          <button type="button" class="df-dialog-cancel">
+            ${escapeHTML(cancelText)}
+          </button>
+          <button type="button" class="${danger ? "df-dialog-danger" : "df-dialog-confirm"}">
+            ${escapeHTML(confirmText)}
+          </button>
+        </div>
+      `;
+
+      overlay.appendChild(dialog);
+      document.body.appendChild(overlay);
+
+      const previousOverflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+
+      let finished = false;
+
+      function close(result) {
+        if (finished) return;
+        finished = true;
+
+        overlay.remove();
+        document.body.style.overflow = previousOverflow;
+        document.removeEventListener("keydown", handleKeydown);
+        resolve(result);
+      }
+
+      function handleKeydown(event) {
+        if (event.key === "Escape") close(null);
+
+        if (event.key === "Enter" &&
+            !fields.some(field => field.type === "textarea")) {
+          event.preventDefault();
+          confirmButton.click();
+        }
+      }
+
+      const cancelButton = dialog.querySelector(".df-dialog-cancel");
+      const confirmButton = dialog.querySelector(
+        ".df-dialog-confirm, .df-dialog-danger"
+      );
+
+      cancelButton.addEventListener("click", () => close(null));
+
+      confirmButton.addEventListener("click", () => {
+        if (fields.length) {
+          const values = fields.map((field, index) => {
+            const input = dialog.querySelector(`#df-dialog-field-${index}`);
+            return input.value.trim();
+          });
+
+          if (fields.some((field, index) =>
+            field.required && !values[index]
+          )) {
+            notify("Merci de remplir les champs obligatoires.", "warning");
+            return;
+          }
+
+          close(values);
+        } else {
+          close(true);
+        }
+      });
+
+      overlay.addEventListener("click", event => {
+        if (event.target === overlay) close(null);
+      });
+
+      document.addEventListener("keydown", handleKeydown);
+
+      const firstInput = dialog.querySelector("input");
+      if (firstInput) firstInput.focus();
+      else confirmButton.focus();
+    });
+  }
+
+  async function askConfirm(message, title = "Confirmation", danger = false) {
+    const result = await customDialog({
+      title,
+      message,
+      icon: danger ? "🗑️" : "❓",
+      confirmText: danger ? "Supprimer" : "Confirmer",
+      danger
+    });
+
+    return result === true;
+  }
+
   function showError(error) {
     console.error("DevisFlow :", error);
-    alert(
-      "Une erreur est survenue. Vérifie ta connexion et réessaie."
+    notify(
+      "Une erreur est survenue. Vérifie ta connexion et réessaie.",
+      "error"
     );
   }
 
@@ -154,9 +555,7 @@
       document.getElementById("discount")?.value || 0
     );
 
-    quoteTotal.textContent = money(
-      subtotal * (1 - discount / 100)
-    );
+    quoteTotal.textContent = money(subtotal * (1 - discount / 100));
   }
 
   function addItem() {
@@ -166,35 +565,23 @@
     row.innerHTML = `
       <div class="item-field description-field">
         <label>Description</label>
-        <input class="item-name"
-          type="text"
-          placeholder="Ex : Création de logo"
-          required>
+        <input class="item-name" type="text"
+          placeholder="Ex : Création de logo" required>
       </div>
 
       <div class="item-field">
         <label>Quantité</label>
-        <input class="item-quantity"
-          type="number"
-          min="0.01"
-          step="0.01"
-          value="1"
-          required>
+        <input class="item-quantity" type="number"
+          min="0.01" step="0.01" value="1" required>
       </div>
 
       <div class="item-field">
         <label>Prix unitaire (€)</label>
-        <input class="item-price"
-          type="number"
-          min="0"
-          step="0.01"
-          placeholder="40"
-          required>
+        <input class="item-price" type="number"
+          min="0" step="0.01" placeholder="40" required>
       </div>
 
-      <button type="button" class="remove-item">
-        Supprimer
-      </button>
+      <button type="button" class="remove-item">Supprimer</button>
     `;
 
     row.querySelectorAll("input").forEach(input => {
@@ -203,7 +590,7 @@
 
     row.querySelector(".remove-item").addEventListener("click", () => {
       if (itemsContainer.children.length <= 1) {
-        alert("Un devis doit contenir au moins une prestation.");
+        notify("Un devis doit contenir au moins une prestation.", "warning");
         return;
       }
 
@@ -232,62 +619,40 @@
     const totalElement = document.getElementById("totalQuotes");
     const amountElement = document.getElementById("totalAmount");
     const acceptedElement = document.getElementById("acceptedQuotes");
-
     const pendingElement = document.getElementById("pendingQuotes");
     const acceptedAmountElement = document.getElementById("acceptedAmount");
     const acceptanceRateElement = document.getElementById("acceptanceRate");
-
     const recentActivity = document.getElementById("recentActivity");
     const dashboardDate = document.getElementById("dashboardDate");
 
-    // Nombre total de devis
     const totalCount = quotes.length;
 
-    // Montant de tous les devis
     const totalAmount = quotes.reduce(
-      (sum, quote) => sum + Number(quote.total || 0),
-      0
+      (sum, quote) => sum + Number(quote.total || 0), 0
     );
 
-    // Devis acceptés
     const acceptedQuotes = quotes.filter(
       quote => quote.status === "Accepté"
     );
 
     const acceptedCount = acceptedQuotes.length;
 
-    // Montant des devis acceptés
     const acceptedAmount = acceptedQuotes.reduce(
-      (sum, quote) => sum + Number(quote.total || 0),
-      0
+      (sum, quote) => sum + Number(quote.total || 0), 0
     );
 
-    // Devis en attente
     const pendingCount = quotes.filter(
       quote => quote.status === "En attente"
     ).length;
 
-    // Taux d'acceptation
     const acceptanceRate = totalCount > 0
       ? Math.round((acceptedCount / totalCount) * 100)
       : 0;
 
-    // Mise à jour des statistiques
-    if (totalElement) {
-      totalElement.textContent = totalCount;
-    }
-
-    if (amountElement) {
-      amountElement.textContent = money(totalAmount);
-    }
-
-    if (acceptedElement) {
-      acceptedElement.textContent = acceptedCount;
-    }
-
-    if (pendingElement) {
-      pendingElement.textContent = pendingCount;
-    }
+    if (totalElement) totalElement.textContent = totalCount;
+    if (amountElement) amountElement.textContent = money(totalAmount);
+    if (acceptedElement) acceptedElement.textContent = acceptedCount;
+    if (pendingElement) pendingElement.textContent = pendingCount;
 
     if (acceptedAmountElement) {
       acceptedAmountElement.textContent = money(acceptedAmount);
@@ -297,7 +662,6 @@
       acceptanceRateElement.textContent = acceptanceRate + " %";
     }
 
-    // Date du tableau de bord
     if (dashboardDate) {
       dashboardDate.textContent = new Date().toLocaleDateString("fr-FR", {
         weekday: "long",
@@ -307,7 +671,6 @@
       });
     }
 
-    // Activité récente
     if (recentActivity) {
       recentActivity.innerHTML = "";
 
@@ -315,12 +678,11 @@
         .sort((a, b) => {
           const dateA = new Date(a.createdAt || a.date || 0).getTime();
           const dateB = new Date(b.createdAt || b.date || 0).getTime();
-
           return dateB - dateA;
         })
         .slice(0, 5);
 
-      if (latestQuotes.length === 0) {
+      if (!latestQuotes.length) {
         recentActivity.innerHTML = `
           <div class="activity-empty">
             Aucune activité pour le moment. Ton premier devis apparaîtra ici !
@@ -330,15 +692,8 @@
         latestQuotes.forEach(quote => {
           let statusClass = "pending";
 
-          if (quote.status === "Accepté") {
-            statusClass = "accepted";
-          } else if (quote.status === "Refusé") {
-            statusClass = "refused";
-          }
-
-          const activityDate = formatDate(
-            quote.createdAt || quote.date
-          );
+          if (quote.status === "Accepté") statusClass = "accepted";
+          else if (quote.status === "Refusé") statusClass = "refused";
 
           const item = document.createElement("div");
           item.className = "activity-item";
@@ -348,16 +703,13 @@
               <span class="activity-number">
                 ${escapeHTML(quote.number)} · ${escapeHTML(quote.client)}
               </span>
-
               <span class="activity-meta">
-                Créé le ${escapeHTML(activityDate)}
+                Créé le ${escapeHTML(formatDate(quote.createdAt || quote.date))}
               </span>
-
               <span class="activity-status ${statusClass}">
                 ${escapeHTML(quote.status)}
               </span>
             </div>
-
             <span class="activity-amount">
               ${escapeHTML(money(quote.total))}
             </span>
@@ -375,9 +727,7 @@
 
   function getCompanySettings() {
     try {
-      return JSON.parse(
-        localStorage.getItem("devisflow_company")
-      ) || {};
+      return JSON.parse(localStorage.getItem("devisflow_company")) || {};
     } catch {
       return {};
     }
@@ -390,14 +740,11 @@
   function generatePDF(quote) {
     const company = getCompanySettings();
 
-    const client = clients.find(
-      c => c.id === quote.clientId
-    );
-
+    const client = clients.find(c => c.id === quote.clientId);
     const printWindow = window.open("", "_blank");
 
     if (!printWindow) {
-      alert("Autorise les fenêtres pop-up pour générer le PDF.");
+      notify("Autorise les fenêtres pop-up pour générer le PDF.", "warning");
       return;
     }
 
@@ -425,49 +772,18 @@
       <head>
         <meta charset="UTF-8">
         <title>Devis ${escapeHTML(quote.number)}</title>
-
         <style>
-          body {
-            font-family: Arial, sans-serif;
-            padding: 35px;
-            color: #202938;
-          }
-
-          h1 {
-            color: #2563eb;
-          }
-
-          table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 25px;
-          }
-
-          th, td {
-            padding: 13px;
-            border-bottom: 1px solid #ddd;
-            text-align: left;
-          }
-
-          th {
-            background: #eff6ff;
-          }
-
-          .total {
-            text-align: right;
-            margin-top: 30px;
-            font-size: 20px;
-          }
-
-          .section {
-            margin-top: 30px;
-          }
+          body { font-family: Arial, sans-serif; padding: 35px; color: #202938; }
+          h1 { color: #2563eb; }
+          table { width: 100%; border-collapse: collapse; margin-top: 25px; }
+          th, td { padding: 13px; border-bottom: 1px solid #ddd; text-align: left; }
+          th { background: #eff6ff; }
+          .total { text-align: right; margin-top: 30px; font-size: 20px; }
+          .section { margin-top: 30px; }
         </style>
       </head>
-
       <body>
         <h1>DEVIS ${escapeHTML(quote.number)}</h1>
-
         <h2>${escapeHTML(company.name || "Votre entreprise")}</h2>
         <p>${escapeHTML(company.address || "")}</p>
         <p>${escapeHTML(company.email || "")}</p>
@@ -489,17 +805,13 @@
         </div>
 
         <h2>Prestations</h2>
-
         <table>
           <thead>
             <tr>
-              <th>Description</th>
-              <th>Quantité</th>
-              <th>Prix unitaire</th>
-              <th>Total</th>
+              <th>Description</th><th>Quantité</th>
+              <th>Prix unitaire</th><th>Total</th>
             </tr>
           </thead>
-
           <tbody>${rows}</tbody>
         </table>
 
@@ -562,8 +874,7 @@
       date.textContent = "Date : " + quote.date;
 
       const validity = document.createElement("p");
-      validity.textContent =
-        "Valable jusqu'au : " + (quote.validUntil || "");
+      validity.textContent = "Valable jusqu'au : " + (quote.validUntil || "");
 
       const description = document.createElement("p");
       description.textContent = quote.items.map(item =>
@@ -595,6 +906,7 @@
         quote.status = status.value;
         updateStats();
         displayClients();
+        notify("Le statut du devis a été mis à jour.");
       });
 
       const pdfButton = document.createElement("button");
@@ -605,7 +917,13 @@
       deleteButton.textContent = "🗑️ Supprimer";
 
       deleteButton.addEventListener("click", async () => {
-        if (!confirm("Supprimer ce devis ?")) return;
+        const confirmed = await askConfirm(
+          "Cette action est définitive. Veux-tu vraiment supprimer ce devis ?",
+          "Supprimer le devis",
+          true
+        );
+
+        if (!confirmed) return;
 
         try {
           const { error } = await supabase
@@ -616,21 +934,15 @@
           if (error) throw error;
 
           await loadCloudData();
+          notify("Le devis a été supprimé.");
         } catch (error) {
           showError(error);
         }
       });
 
       card.append(
-        title,
-        number,
-        total,
-        date,
-        validity,
-        description,
-        status,
-        pdfButton,
-        deleteButton
+        title, number, total, date, validity,
+        description, status, pdfButton, deleteButton
       );
 
       quotesContainer.appendChild(card);
@@ -659,12 +971,12 @@
     const items = getItems();
 
     if (!clientName || !date || !validUntil || !items.length) {
-      alert("Remplis toutes les informations du devis.");
+      notify("Remplis toutes les informations du devis.", "warning");
       return;
     }
 
     if (validUntil < date || discount < 0 || discount > 100) {
-      alert("Vérifie les dates et la remise.");
+      notify("Vérifie les dates et la remise.", "warning");
       return;
     }
 
@@ -675,7 +987,7 @@
       item.quantity <= 0 ||
       item.unitPrice < 0
     )) {
-      alert("Vérifie les prestations, quantités et prix.");
+      notify("Vérifie les prestations, quantités et prix.", "warning");
       return;
     }
 
@@ -687,15 +999,11 @@
       if (!client) {
         const { data, error } = await supabase
           .from("clients")
-          .insert({
-            user_id: user.id,
-            name: clientName
-          })
+          .insert({ user_id: user.id, name: clientName })
           .select()
           .single();
 
         if (error) throw error;
-
         client = data;
       }
 
@@ -704,13 +1012,10 @@
 
       const nextNumber = quotes.reduce((max, quote) => {
         const match = quote.number.match(/^DF-(\d+)$/);
-        return match
-          ? Math.max(max, Number(match[1]))
-          : max;
+        return match ? Math.max(max, Number(match[1])) : max;
       }, 0) + 1;
 
-      const quoteNumber =
-        "DF-" + String(nextNumber).padStart(4, "0");
+      const quoteNumber = "DF-" + String(nextNumber).padStart(4, "0");
 
       const { error } = await supabase
         .from("quotes")
@@ -721,22 +1026,20 @@
           status: "En attente",
           issue_date: date,
           valid_until: validUntil,
-          total: total,
-          items: items
+          total,
+          items
         });
 
       if (error) throw error;
 
       form.reset();
       document.getElementById("discount").value = "0";
-
       itemsContainer.innerHTML = "";
       addItem();
 
       await loadCloudData();
 
-      alert("Devis " + quoteNumber + " enregistré dans le cloud !");
-
+      notify("Devis " + quoteNumber + " enregistré dans le cloud !");
     } catch (error) {
       showError(error);
     }
@@ -747,20 +1050,39 @@
   // =====================================
 
   async function editClient(client) {
-    const newName = prompt("Nom du client :", client.name);
-    if (newName === null) return;
+    const result = await customDialog({
+      title: "Modifier le client",
+      message: "Mets à jour les informations de ce client.",
+      icon: "✏️",
+      confirmText: "Enregistrer",
+      fields: [
+        {
+          label: "Nom du client",
+          value: client.name,
+          required: true
+        },
+        {
+          label: "Adresse e-mail",
+          value: client.email || "",
+          type: "email"
+        },
+        {
+          label: "Téléphone",
+          value: client.phone || ""
+        },
+        {
+          label: "Adresse",
+          value: client.address || ""
+        }
+      ]
+    });
 
-    const newEmail = prompt("Email :", client.email || "");
-    if (newEmail === null) return;
+    if (!result) return;
 
-    const newPhone = prompt("Téléphone :", client.phone || "");
-    if (newPhone === null) return;
-
-    const newAddress = prompt("Adresse :", client.address || "");
-    if (newAddress === null) return;
+    const [newName, newEmail, newPhone, newAddress] = result;
 
     if (!newName.trim()) {
-      alert("Le nom est obligatoire.");
+      notify("Le nom est obligatoire.", "warning");
       return;
     }
 
@@ -768,10 +1090,10 @@
       const { error } = await supabase
         .from("clients")
         .update({
-          name: newName.trim(),
-          email: newEmail.trim() || null,
-          phone: newPhone.trim() || null,
-          address: newAddress.trim() || null
+          name: newName,
+          email: newEmail || null,
+          phone: newPhone || null,
+          address: newAddress || null
         })
         .eq("id", client.id)
         .eq("user_id", user.id);
@@ -779,7 +1101,7 @@
       if (error) throw error;
 
       await loadCloudData();
-      alert("Client modifié avec succès !");
+      notify("Client modifié avec succès !");
     } catch (error) {
       showError(error);
     }
@@ -801,9 +1123,7 @@
   }
 
   function handleClientModalKeydown(event) {
-    if (event.key === "Escape") {
-      closeClientProfile();
-    }
+    if (event.key === "Escape") closeClientProfile();
   }
 
   // =====================================
@@ -818,8 +1138,7 @@
     );
 
     const totalQuotes = clientQuotes.reduce(
-      (total, quote) => total + Number(quote.total || 0),
-      0
+      (total, quote) => total + Number(quote.total || 0), 0
     );
 
     const acceptedQuotes = clientQuotes.filter(
@@ -839,11 +1158,8 @@
       ? clientQuotes.map(quote => {
           let statusClass = "";
 
-          if (quote.status === "Accepté") {
-            statusClass = "accepted";
-          } else if (quote.status === "Refusé") {
-            statusClass = "refused";
-          }
+          if (quote.status === "Accepté") statusClass = "accepted";
+          else if (quote.status === "Refusé") statusClass = "refused";
 
           return `
             <tr>
@@ -861,11 +1177,8 @@
       : "";
 
     modal.innerHTML = `
-      <button
-        type="button"
-        class="client-modal-close"
-        aria-label="Fermer la fiche client"
-      >×</button>
+      <button type="button" class="client-modal-close"
+        aria-label="Fermer la fiche client">×</button>
 
       <div class="client-modal-header">
         <span class="client-modal-eyebrow">Espace client</span>
@@ -913,9 +1226,7 @@
         </div>
       </div>
 
-      <h3 class="client-modal-section-title">
-        Historique des devis
-      </h3>
+      <h3 class="client-modal-section-title">Historique des devis</h3>
 
       ${
         clientQuotes.length
@@ -924,10 +1235,8 @@
               <table class="client-modal-table">
                 <thead>
                   <tr>
-                    <th>Numéro</th>
-                    <th>Date</th>
-                    <th>Montant</th>
-                    <th>Statut</th>
+                    <th>Numéro</th><th>Date</th>
+                    <th>Montant</th><th>Statut</th>
                   </tr>
                 </thead>
                 <tbody>${quoteRows}</tbody>
@@ -945,7 +1254,6 @@
         <button type="button" class="client-modal-edit">
           ✏️ Modifier le client
         </button>
-
         <button type="button" class="client-modal-close-action">
           Fermer
         </button>
@@ -954,7 +1262,6 @@
 
     overlay.appendChild(modal);
     document.body.appendChild(overlay);
-
     document.body.style.overflow = "hidden";
 
     modal.querySelector(".client-modal-close")
@@ -970,13 +1277,10 @@
       });
 
     overlay.addEventListener("click", event => {
-      if (event.target === overlay) {
-        closeClientProfile();
-      }
+      if (event.target === overlay) closeClientProfile();
     });
 
     document.addEventListener("keydown", handleClientModalKeydown);
-
     modal.querySelector(".client-modal-close").focus();
   }
 
@@ -995,14 +1299,8 @@
       : "";
 
     const filteredClients = clients.filter(client =>
-      [
-        client.name,
-        client.email,
-        client.phone,
-        client.address
-      ].some(value =>
-        String(value || "").toLowerCase().includes(search)
-      )
+      [client.name, client.email, client.phone, client.address]
+        .some(value => String(value || "").toLowerCase().includes(search))
     );
 
     if (!filteredClients.length) {
@@ -1053,27 +1351,19 @@
       } else {
         clientQuotes.forEach(quote => {
           const line = document.createElement("p");
-
           line.textContent =
             `${quote.number} — ${quote.date} — ${money(quote.total)} — ${quote.status}`;
-
           history.appendChild(line);
         });
       }
 
       const viewButton = document.createElement("button");
       viewButton.textContent = "👁️ Voir la fiche";
-
-      viewButton.addEventListener("click", () => {
-        showClientProfile(client);
-      });
+      viewButton.addEventListener("click", () => showClientProfile(client));
 
       const editButton = document.createElement("button");
       editButton.textContent = "✏️ Modifier";
-
-      editButton.addEventListener("click", async () => {
-        await editClient(client);
-      });
+      editButton.addEventListener("click", async () => editClient(client));
 
       const deleteButton = document.createElement("button");
       deleteButton.textContent = "🗑️ Supprimer";
@@ -1084,13 +1374,20 @@
         );
 
         if (hasQuotes) {
-          alert(
-            "Ce client possède des devis. Supprime d'abord ses devis."
+          notify(
+            "Ce client possède des devis. Supprime d'abord ses devis.",
+            "warning"
           );
           return;
         }
 
-        if (!confirm("Supprimer ce client ?")) return;
+        const confirmed = await askConfirm(
+          "Veux-tu vraiment supprimer ce client ? Cette action est définitive.",
+          "Supprimer le client",
+          true
+        );
+
+        if (!confirmed) return;
 
         try {
           const { error } = await supabase
@@ -1102,19 +1399,15 @@
           if (error) throw error;
 
           await loadCloudData();
+          notify("Le client a été supprimé.");
         } catch (error) {
           showError(error);
         }
       });
 
       card.append(
-        name,
-        details,
-        historyTitle,
-        history,
-        viewButton,
-        editButton,
-        deleteButton
+        name, details, historyTitle, history,
+        viewButton, editButton, deleteButton
       );
 
       container.appendChild(card);
@@ -1138,7 +1431,7 @@
     if (clients.some(c =>
       c.name.toLowerCase() === name.toLowerCase()
     )) {
-      alert("Ce client existe déjà.");
+      notify("Ce client existe déjà.", "warning");
       return;
     }
 
@@ -1147,7 +1440,7 @@
         .from("clients")
         .insert({
           user_id: user.id,
-          name: name,
+          name,
           email: email || null,
           phone: phone || null,
           address: address || null
@@ -1156,11 +1449,9 @@
       if (error) throw error;
 
       clientForm.reset();
-
       await loadCloudData();
 
-      alert("Client enregistré dans le cloud !");
-
+      notify("Client enregistré dans le cloud !");
     } catch (error) {
       showError(error);
     }
@@ -1182,12 +1473,10 @@
       phone: document.getElementById("companyPhone")
     };
 
-    let company = getCompanySettings();
+    const company = getCompanySettings();
 
     Object.keys(fields).forEach(key => {
-      if (fields[key]) {
-        fields[key].value = company[key] || "";
-      }
+      if (fields[key]) fields[key].value = company[key] || "";
     });
 
     companyForm.addEventListener("submit", event => {
@@ -1209,9 +1498,10 @@
       const message = document.getElementById("companyMessage");
 
       if (message) {
-        message.textContent =
-          "Paramètres enregistrés sur cet appareil.";
+        message.textContent = "Paramètres enregistrés sur cet appareil.";
       }
+
+      notify("Les paramètres de l'entreprise ont été enregistrés.");
     });
   }
 
@@ -1221,14 +1511,13 @@
 
   try {
     await loadCloudData();
-
     console.log("DevisFlow : données cloud chargées !");
-
   } catch (error) {
     console.error("Erreur de chargement Supabase :", error);
 
-    alert(
-      "Impossible de charger les données. Vérifie Supabase et les règles RLS."
+    notify(
+      "Impossible de charger les données. Vérifie Supabase et les règles RLS.",
+      "error"
     );
   }
 
