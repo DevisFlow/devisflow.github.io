@@ -68,6 +68,327 @@
   }
 
   function formatDate(value) {
+    
+  // =====================================
+  // RELANCES DE DEVIS
+  // =====================================
+
+  function getLocalDate(value) {
+    if (!value) return null;
+
+    const parts = String(value).slice(0, 10).split("-");
+    if (parts.length !== 3) return null;
+
+    const date = new Date(
+      Number(parts[0]),
+      Number(parts[1]) - 1,
+      Number(parts[2])
+    );
+
+    return Number.isNaN(date.getTime()) ? null : date;
+  }
+
+  function getDayDifference(date) {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const target = new Date(date);
+    target.setHours(0, 0, 0, 0);
+
+    return Math.round((target - today) / 86400000);
+  }
+
+  function installReminderStyles() {
+    if (document.getElementById("df-reminder-styles")) return;
+
+    const style = document.createElement("style");
+    style.id = "df-reminder-styles";
+
+    style.textContent = `
+      .df-reminders {
+        margin: 25px 0;
+        padding: 22px;
+        background: #172338;
+        border: 1px solid #334b6d;
+        border-radius: 16px;
+        color: #f8fafc;
+      }
+
+      .df-reminders h2 {
+        margin-top: 0;
+      }
+
+      .df-reminder-subtitle {
+        color: #94a3b8;
+        font-size: 14px;
+      }
+
+      .df-reminder-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 15px;
+        margin-top: 18px;
+      }
+
+      .df-reminder-card {
+        padding: 16px;
+        background: #101a2d;
+        border: 1px solid #334b6d;
+        border-radius: 12px;
+      }
+
+      .df-reminder-card h3 {
+        margin-top: 0;
+        font-size: 15px;
+      }
+
+      .df-reminder-item {
+        padding: 12px 0;
+        border-top: 1px solid #334155;
+      }
+
+      .df-reminder-item p {
+        margin: 5px 0;
+        color: #cbd5e1;
+        font-size: 13px;
+      }
+
+      .df-reminder-item button,
+      .df-reminder-copy {
+        margin-top: 8px;
+        padding: 9px 13px;
+        border: 0;
+        border-radius: 8px;
+        background: #2563eb;
+        color: white;
+        cursor: pointer;
+        font-weight: bold;
+      }
+
+      .df-reminder-empty {
+        color: #94a3b8;
+        font-size: 13px;
+      }
+
+      .df-reminder-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 100002;
+        display: grid;
+        place-items: center;
+        padding: 18px;
+        background: rgba(2, 6, 23, .8);
+      }
+
+      .df-reminder-modal {
+        width: min(520px, 100%);
+        padding: 24px;
+        background: #172338;
+        color: white;
+        border: 1px solid #334b6d;
+        border-radius: 16px;
+      }
+
+      .df-reminder-modal textarea {
+        box-sizing: border-box;
+        width: 100%;
+        min-height: 190px;
+        padding: 13px;
+        background: #101a2d;
+        color: white;
+        border: 1px solid #40516c;
+        border-radius: 9px;
+        font: inherit;
+        line-height: 1.5;
+        resize: vertical;
+      }
+
+      .df-reminder-close {
+        margin-left: 8px;
+        padding: 9px 13px;
+        background: #334155;
+        color: white;
+        border: 0;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+    `;
+
+    document.head.appendChild(style);
+  }
+
+  function showReminderMessage(quote) {
+    const client = clients.find(c => c.id === quote.clientId);
+    const clientName = client?.name || quote.client;
+
+    const message =
+`Bonjour ${clientName},
+
+Je me permets de revenir vers vous concernant le devis ${quote.number} d'un montant de ${money(quote.total)}.
+
+Avez-vous eu le temps d'en prendre connaissance ?
+
+Je reste à votre disposition si vous avez des questions.
+
+Bien cordialement,
+${getCompanySettings().name || "Votre entreprise"}`;
+
+    const overlay = document.createElement("div");
+    overlay.className = "df-reminder-overlay";
+
+    const modal = document.createElement("div");
+    modal.className = "df-reminder-modal";
+
+    const title = document.createElement("h2");
+    title.textContent = "Préparer une relance";
+
+    const description = document.createElement("p");
+    description.textContent = "Tu peux modifier le message avant de le copier.";
+
+    const textarea = document.createElement("textarea");
+    textarea.value = message;
+
+    const copyButton = document.createElement("button");
+    copyButton.className = "df-reminder-copy";
+    copyButton.textContent = "📋 Copier le message";
+
+    const closeButton = document.createElement("button");
+    closeButton.className = "df-reminder-close";
+    closeButton.textContent = "Fermer";
+
+    copyButton.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(textarea.value);
+        notify("Message copié ! Tu peux le coller dans ton e-mail.");
+      } catch {
+        textarea.focus();
+        textarea.select();
+        notify("Sélectionne le message et copie-le manuellement.", "info");
+      }
+    });
+
+    function close() {
+      overlay.remove();
+    }
+
+    closeButton.addEventListener("click", close);
+    overlay.addEventListener("click", event => {
+      if (event.target === overlay) close();
+    });
+
+    modal.append(
+      title,
+      description,
+      textarea,
+      copyButton,
+      closeButton
+    );
+
+    overlay.appendChild(modal);
+    document.body.appendChild(overlay);
+    textarea.focus();
+  }
+
+  function updateReminders() {
+    installReminderStyles();
+
+    const quotesContainerParent = quotesContainer.parentElement;
+    if (!quotesContainerParent) return;
+
+    let panel = document.getElementById("df-reminders");
+
+    if (!panel) {
+      panel = document.createElement("section");
+      panel.id = "df-reminders";
+      panel.className = "df-reminders";
+
+      panel.innerHTML = `
+        <h2>📨 Relances de devis</h2>
+        <p class="df-reminder-subtitle">
+          Repère les devis à relancer et prépare tes messages en un clic.
+        </p>
+        <div class="df-reminder-grid">
+          <div class="df-reminder-card">
+            <h3>⏳ Devis en attente</h3>
+            <div class="df-reminder-pending"></div>
+          </div>
+          <div class="df-reminder-card">
+            <h3>📅 Bientôt expirés</h3>
+            <div class="df-reminder-expiring"></div>
+          </div>
+        </div>
+      `;
+
+      quotesContainerParent.insertBefore(panel, quotesContainer);
+    }
+
+    const pendingContainer = panel.querySelector(".df-reminder-pending");
+    const expiringContainer = panel.querySelector(".df-reminder-expiring");
+
+    const pendingQuotes = quotes.filter(quote => {
+      if (quote.status !== "En attente") return false;
+
+      const date = getLocalDate(quote.createdAt || quote.date);
+      return date && getDayDifference(date) >= 7;
+    });
+
+    const expiringQuotes = quotes.filter(quote => {
+      if (quote.status !== "En attente" || !quote.validUntil) return false;
+
+      const date = getLocalDate(quote.validUntil);
+      if (!date) return false;
+
+      const difference = getDayDifference(date);
+      return difference >= 0 && difference <= 7;
+    });
+
+    function renderReminderList(container, list, type) {
+      container.innerHTML = "";
+
+      if (!list.length) {
+        const empty = document.createElement("p");
+        empty.className = "df-reminder-empty";
+        empty.textContent = "Aucun devis à signaler.";
+        container.appendChild(empty);
+        return;
+      }
+
+      list.forEach(quote => {
+        const item = document.createElement("div");
+        item.className = "df-reminder-item";
+
+        const name = document.createElement("strong");
+        name.textContent = quote.client;
+
+        const details = document.createElement("p");
+        details.textContent = `${quote.number} · ${money(quote.total)}`;
+
+        const date = document.createElement("p");
+
+        if (type === "pending") {
+          const created = getLocalDate(quote.createdAt || quote.date);
+          date.textContent = `En attente depuis ${getDayDifference(created)} jours`;
+        } else {
+          const expiry = getLocalDate(quote.validUntil);
+          const days = getDayDifference(expiry);
+          date.textContent = days === 0
+            ? "Expire aujourd'hui"
+            : `Expire dans ${days} jour(s)`;
+        }
+
+        const button = document.createElement("button");
+        button.textContent = "✉️ Préparer une relance";
+        button.addEventListener("click", () => showReminderMessage(quote));
+
+        item.append(name, details, date, button);
+        container.appendChild(item);
+      });
+    }
+
+    renderReminderList(pendingContainer, pendingQuotes, "pending");
+    renderReminderList(expiringContainer, expiringQuotes, "expiring");
+  }
+
     if (!value) return "Date inconnue";
 
     const date = new Date(value);
