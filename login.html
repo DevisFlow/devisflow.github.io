@@ -1,123 +1,308 @@
-```html
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Connexion - DevisFlow</title>
+  <meta name="theme-color" content="#0b1120">
+  <meta name="description" content="Connecte-toi à ton espace DevisFlow.">
+  <title>Connexion | DevisFlow</title>
+
   <style>
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       font-family: Arial, sans-serif;
-      background: #f3f5f9;
+      background: #0b1120;
+      color: #f8fafc;
       display: flex;
       justify-content: center;
       align-items: center;
       min-height: 100vh;
       margin: 0;
+      padding: 20px;
     }
+
     .container {
-      background: white;
-      padding: 30px;
-      border-radius: 14px;
-      width: 90%;
-      max-width: 380px;
-      box-shadow: 0 5px 25px #00000012;
-    }
-    h1 { text-align: center; color: #2563eb; }
-    input, button {
-      box-sizing: border-box;
       width: 100%;
-      padding: 13px;
-      margin-top: 12px;
-      border-radius: 7px;
-      font-size: 15px;
+      max-width: 420px;
+      padding: 35px;
+      background: #172338;
+      border: 1px solid #293b56;
+      border-radius: 16px;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
     }
-    input { border: 1px solid #ccc; }
-    button {
-      border: none;
-      background: #2563eb;
-      color: white;
-      cursor: pointer;
-      font-weight: bold;
+
+    h1 {
+      text-align: center;
+      color: #60a5fa;
+      font-size: 32px;
+      margin: 0 0 8px;
     }
-    .secondary {
-      background: #e8efff;
-      color: #2563eb;
+
+    h2 {
+      text-align: center;
+      margin-bottom: 25px;
     }
-    #message {
-      margin-top: 15px;
+
+    .description {
+      color: #94a3b8;
       text-align: center;
       font-size: 14px;
     }
-    a { display: block; text-align: center; margin-top: 18px; }
+
+    label {
+      display: block;
+      margin-top: 16px;
+      color: #cbd5e1;
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px;
+      margin-top: 7px;
+      border-radius: 8px;
+      border: 1px solid #40516c;
+      background: #101a2d;
+      color: white;
+      font-size: 15px;
+    }
+
+    input:focus {
+      outline: 2px solid #3b82f6;
+      border-color: #3b82f6;
+    }
+
+    .password-wrapper {
+      position: relative;
+    }
+
+    .password-wrapper input {
+      padding-right: 75px;
+    }
+
+    .toggle-password {
+      position: absolute;
+      right: 8px;
+      top: 14px;
+      width: auto;
+      padding: 6px;
+      margin: 0;
+      background: transparent;
+      color: #93c5fd;
+      font-size: 12px;
+      box-shadow: none;
+    }
+
+    button {
+      width: 100%;
+      padding: 13px;
+      margin-top: 20px;
+      border: none;
+      border-radius: 8px;
+      background: #2563eb;
+      color: white;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: bold;
+    }
+
+    button:hover {
+      background: #1d4ed8;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .secondary {
+      margin-top: 10px;
+      background: #263b5d;
+      color: #bfdbfe;
+    }
+
+    .secondary:hover {
+      background: #334b6d;
+    }
+
+    #message {
+      min-height: 22px;
+      margin-top: 18px;
+      text-align: center;
+      color: #93c5fd;
+      font-size: 14px;
+      overflow-wrap: anywhere;
+    }
+
+    a {
+      display: block;
+      text-align: center;
+      margin-top: 18px;
+      color: #60a5fa;
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    a:hover {
+      color: #93c5fd;
+    }
+
+    @media (max-width: 450px) {
+      .container {
+        padding: 25px 20px;
+      }
+    }
   </style>
 </head>
+
 <body>
-  <div class="container">
+  <main class="container">
     <h1>DevisFlow</h1>
+    <p class="description">Bienvenue dans ton espace de gestion.</p>
     <h2>Connexion</h2>
 
     <form id="loginForm">
-      <input id="email" type="email" placeholder="Adresse e-mail" required>
-      <input id="password" type="password" placeholder="Mot de passe" required>
-      <button type="submit">Se connecter</button>
+      <label for="email">Adresse e-mail</label>
+      <input
+        id="email"
+        type="email"
+        placeholder="toi@exemple.fr"
+        autocomplete="email"
+        maxlength="254"
+        required
+      >
+
+      <label for="password">Mot de passe</label>
+      <div class="password-wrapper">
+        <input
+          id="password"
+          type="password"
+          placeholder="Ton mot de passe"
+          autocomplete="current-password"
+          required
+        >
+        <button
+          class="toggle-password"
+          id="togglePassword"
+          type="button"
+          aria-label="Afficher le mot de passe"
+        >
+          Afficher
+        </button>
+      </div>
+
+      <button id="loginButton" type="submit">
+        Se connecter
+      </button>
     </form>
 
     <button class="secondary" id="forgotPassword" type="button">
       Mot de passe oublié ?
     </button>
 
-    <p id="message"></p>
+    <p id="message" role="status" aria-live="polite"></p>
+
+    <a href="register.html">Créer un compte</a>
     <a href="index.html">Retour à l'accueil</a>
-  </div>
+  </main>
 
   <script type="module">
     import { supabase } from "./auth.js";
 
+    const form = document.getElementById("loginForm");
+    const emailInput = document.getElementById("email");
+    const passwordInput = document.getElementById("password");
     const message = document.getElementById("message");
+    const loginButton = document.getElementById("loginButton");
+    const forgotButton = document.getElementById("forgotPassword");
+    const toggleButton = document.getElementById("togglePassword");
 
-    document.getElementById("loginForm").addEventListener("submit", async (event) => {
-      event.preventDefault();
-      message.textContent = "Connexion en cours...";
-
-      const email = document.getElementById("email").value.trim();
-      const password = document.getElementById("password").value;
-
-      const { error } = await supabase.auth.signInWithPassword({
-        email,
-        password
-      });
-
-      if (error) {
-        message.textContent = "Erreur : " + error.message;
-        return;
-      }
-
-      window.location.href = "index.html";
+    toggleButton.addEventListener("click", () => {
+      const visible = passwordInput.type === "text";
+      passwordInput.type = visible ? "password" : "text";
+      toggleButton.textContent = visible ? "Afficher" : "Masquer";
+      toggleButton.setAttribute(
+        "aria-label",
+        visible ? "Afficher le mot de passe" : "Masquer le mot de passe"
+      );
     });
 
-    document.getElementById("forgotPassword").addEventListener("click", async () => {
-      const email = document.getElementById("email").value.trim();
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      if (!form.reportValidity()) return;
+
+      loginButton.disabled = true;
+      forgotButton.disabled = true;
+      loginButton.textContent = "Connexion en cours...";
+      message.textContent = "Vérification de tes identifiants...";
+
+      try {
+        const email = emailInput.value.trim();
+        const password = passwordInput.value;
+
+        const { error } = await supabase.auth.signInWithPassword({
+          email,
+          password
+        });
+
+        if (error) {
+          message.textContent = "Connexion impossible : " + error.message;
+          return;
+        }
+
+        message.textContent = "Connexion réussie ! Redirection...";
+        window.location.replace("index.html");
+
+      } catch (error) {
+        console.error("Erreur de connexion :", error);
+        message.textContent =
+          "Une erreur réseau est survenue. Réessaie.";
+      } finally {
+        loginButton.disabled = false;
+        forgotButton.disabled = false;
+        loginButton.textContent = "Se connecter";
+      }
+    });
+
+    forgotButton.addEventListener("click", async () => {
+      const email = emailInput.value.trim();
 
       if (!email) {
         message.textContent = "Entre d'abord ton adresse e-mail.";
+        emailInput.focus();
         return;
       }
 
+      forgotButton.disabled = true;
       message.textContent = "Envoi de l'e-mail en cours...";
 
-      const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: window.location.origin + "/reset-password.html"
-      });
+      try {
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: window.location.origin + "/reset-password.html"
+        });
 
-      if (error) {
-        message.textContent = "Erreur : " + error.message;
-      } else {
+        if (error) {
+          message.textContent = "Erreur : " + error.message;
+          return;
+        }
+
         message.textContent =
           "Si cette adresse correspond à un compte, un e-mail de réinitialisation va être envoyé.";
+
+      } catch (error) {
+        console.error("Erreur de récupération :", error);
+        message.textContent =
+          "Impossible d'envoyer l'e-mail. Réessaie plus tard.";
+      } finally {
+        forgotButton.disabled = false;
       }
     });
   </script>
 </body>
 </html>
-```
