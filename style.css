@@ -1001,6 +1001,60 @@ footer {
   }
 
   .activity-item {
+     
+/* =====================================
+   ESPACE COMPTE ET DECONNEXION
+===================================== */
+
+.df-account {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.df-account-email {
+  color: #cbd5e1;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.df-logout {
+  background: #334155;
+  border: 1px solid #475569;
+  padding: 9px 14px;
+}
+
+.df-logout:hover {
+  background: #dc2626;
+}
+
+.df-logout:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+html {
+  scroll-padding-top: 90px;
+}
+
+@media (max-width: 600px) {
+  .df-account {
+    flex-direction: column;
+  }
+
+  .df-account-email {
+    max-width: 100%;
+    text-align: center;
+  }
+
+  .navigation {
+    position: relative;
+  }
+}
+
     align-items: flex-start;
     flex-direction: column;
   }
