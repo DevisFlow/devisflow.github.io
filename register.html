@@ -4,6 +4,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1120">
+  <meta name="description" content="Crée ton compte DevisFlow pour gérer tes devis et tes clients.">
   <title>Inscription | DevisFlow</title>
   <link rel="stylesheet" href="style.css">
 </head>
@@ -14,19 +16,42 @@
 
     <form id="register-form">
       <label for="name">Nom de l'entreprise</label>
-      <input id="name" type="text" required placeholder="Mon entreprise">
+      <input
+        id="name"
+        type="text"
+        required
+        maxlength="100"
+        autocomplete="organization"
+        placeholder="Mon entreprise"
+      >
 
       <label for="email">Adresse e-mail</label>
-      <input id="email" type="email" required placeholder="toi@exemple.fr">
+      <input
+        id="email"
+        type="email"
+        required
+        maxlength="254"
+        autocomplete="email"
+        placeholder="toi@exemple.fr"
+      >
 
       <label for="password">Mot de passe</label>
-      <input id="password" type="password" required minlength="8"
-        placeholder="8 caractères minimum">
+      <input
+        id="password"
+        type="password"
+        required
+        minlength="8"
+        autocomplete="new-password"
+        placeholder="8 caractères minimum"
+      >
 
-      <button type="submit">Créer mon compte</button>
+      <button id="register-button" type="submit">
+        Créer mon compte
+      </button>
     </form>
 
-    <p id="register-message" role="status"></p>
+    <p id="register-message" role="status" aria-live="polite"></p>
+
     <p><a href="login.html">Déjà un compte ? Se connecter</a></p>
     <p><a href="index.html">Retour à l'accueil</a></p>
   </main>
@@ -36,18 +61,28 @@
 
     const form = document.getElementById("register-form");
     const message = document.getElementById("register-message");
+    const button = document.getElementById("register-button");
 
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
+
+      if (!form.reportValidity()) return;
 
       const companyName = document.getElementById("name").value.trim();
       const email = document.getElementById("email").value.trim();
       const password = document.getElementById("password").value;
 
+      if (!companyName) {
+        message.textContent = "Entre le nom de ton entreprise.";
+        return;
+      }
+
+      button.disabled = true;
+      button.textContent = "Création en cours...";
       message.textContent = "Création du compte en cours...";
 
       try {
-        const { data, error } = await supabase.auth.signUp({
+        const { error } = await supabase.auth.signUp({
           email,
           password,
           options: {
@@ -58,16 +93,22 @@
         });
 
         if (error) {
-          message.textContent = "Erreur : " + error.message;
+          message.textContent = "Impossible de créer le compte : " + error.message;
           return;
         }
 
         message.textContent =
           "Inscription envoyée ! Vérifie tes e-mails pour confirmer ton compte.";
 
+        form.reset();
+
       } catch (error) {
-        message.textContent = "Une erreur est survenue. Réessaie plus tard.";
-        console.error(error);
+        console.error("Erreur inscription :", error);
+        message.textContent =
+          "Une erreur est survenue. Vérifie ta connexion et réessaie.";
+      } finally {
+        button.disabled = false;
+        button.textContent = "Créer mon compte";
       }
     });
   </script>
