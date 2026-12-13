@@ -1,7 +1,7 @@
 
 /* =====================================
-   DEV​ISFLOW - DESIGN PRINCIPAL
-   Version modernisée
+   DEVISFLOW - DESIGN PRINCIPAL
+   Version modernisée et responsive
 ===================================== */
 
 * {
@@ -12,6 +12,7 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 90px;
 }
 
 body {
@@ -26,11 +27,16 @@ body {
   color: white;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 /* HEADER */
 
 .header {
+  position: relative;
   text-align: center;
-  padding: 42px 20px;
+  padding: 42px 230px;
   background: linear-gradient(135deg, #111c33, #172b4d);
   border-bottom: 1px solid #263550;
 }
@@ -59,7 +65,7 @@ body {
   flex-wrap: wrap;
   gap: 12px;
   padding: 17px;
-  background: #111c33;
+  background: rgba(17, 28, 51, 0.96);
   border-bottom: 1px solid #263550;
   position: sticky;
   top: 0;
@@ -76,7 +82,8 @@ body {
   transition: 0.2s ease;
 }
 
-.navigation a:hover {
+.navigation a:hover,
+.navigation a:focus-visible {
   color: white;
   background: #263b5d;
 }
@@ -162,12 +169,6 @@ body {
   font-size: 13px;
 }
 
-.dashboard-section-title {
-  margin: 28px 0 16px;
-  color: #f8fafc;
-  font-size: 18px;
-}
-
 /* STATISTIQUES */
 
 .stats {
@@ -184,7 +185,8 @@ body {
   padding: 23px;
   border-radius: 14px;
   border: 1px solid #30415d;
-  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  transition: transform 0.25s ease, border-color 0.25s ease,
+    box-shadow 0.25s ease;
 }
 
 .stat-card::before {
@@ -254,6 +256,12 @@ body {
 
 .stat-card:nth-child(6) h3 {
   color: #38bdf8;
+}
+
+.dashboard-section-title {
+  margin: 28px 0 16px;
+  color: #f8fafc;
+  font-size: 18px;
 }
 
 /* ACTIVITÉ RÉCENTE */
@@ -418,6 +426,23 @@ textarea::placeholder {
   color: #718096;
 }
 
+input:disabled,
+textarea:disabled,
+select:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+select option {
+  background: #101a2d;
+  color: white;
+}
+
 /* PRESTATIONS */
 
 #itemsContainer {
@@ -498,7 +523,8 @@ button {
   cursor: pointer;
   font-size: 14px;
   font-weight: bold;
-  transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  transition: background 0.2s ease, transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 button:hover {
@@ -509,6 +535,19 @@ button:hover {
 
 button:active {
   transform: translateY(0);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 3px;
 }
 
 .main-button {
@@ -584,52 +623,7 @@ footer {
   font-size: 13px;
 }
 
-/* RESPONSIVE */
-
-@media (max-width: 750px) {
-  .container {
-    width: 94%;
-  }
-
-  .stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .item-row {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .item-field.description-field {
-    grid-column: 1 / -1;
-  }
-
-  .item-row .remove-item {
-    grid-column: 1 / -1;
-  }
-
-  .navigation {
-    gap: 8px;
-  }
-
-  .navigation a {
-    padding: 7px 9px;
-    font-size: 13px;
-  }
-
-  .panel {
-    padding: 20px;
-  }
-
-  .logo {
-    font-size: 32px;
-  }
-
-  .dashboard-welcome h2 {
-    font-size: 24px;
-  }
-}
-
-/* NUMERO ET VALIDITE DES DEVIS */
+/* NUMÉRO ET VALIDITÉ DES DEVIS */
 
 .quote-card > p {
   margin: 8px 0;
@@ -657,34 +651,39 @@ footer {
   width: min(90%, 400px);
   margin: 80px auto;
   padding: 35px;
-  background: white;
+  background: #172338;
+  border: 1px solid #293b56;
   border-radius: 16px;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
 }
 
 .login-container h1 {
   text-align: center;
   margin-bottom: 10px;
-  color: #2563eb;
+  color: #60a5fa;
 }
 
 .login-container p {
   text-align: center;
-  color: #64748b;
+  color: #94a3b8;
 }
 
-#login-form {
+#login-form,
+#register-form {
   display: flex;
   flex-direction: column;
   gap: 12px;
   margin-top: 25px;
 }
 
-#login-form input {
+#login-form input,
+#register-form input {
   padding: 12px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid #40516c;
   border-radius: 8px;
   font-size: 15px;
+  background: #101a2d;
+  color: white;
 }
 
 #login-form button,
@@ -704,7 +703,7 @@ footer {
 }
 
 /* =====================================
-   FENETRE FICHE CLIENT
+   FENÊTRE FICHE CLIENT
 ===================================== */
 
 .client-modal-overlay {
@@ -933,8 +932,12 @@ footer {
 }
 
 @keyframes clientFadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes clientSlideIn {
@@ -948,62 +951,8 @@ footer {
   }
 }
 
-@media (max-width: 600px) {
-  .client-modal-overlay {
-    padding: 10px;
-    align-items: flex-start;
-  }
-
-  .client-modal {
-    max-height: 95vh;
-    padding: 22px 16px;
-    margin: auto 0;
-  }
-
-  .client-modal-header h2 {
-    font-size: 22px;
-  }
-
-  .client-modal-contact {
-    grid-template-columns: 1fr;
-  }
-
-  .client-modal-stats {
-    grid-template-columns: 1fr;
-  }
-
-  .client-modal-stat {
-    padding: 13px;
-  }
-
-  .client-modal-stat strong {
-    font-size: 20px;
-  }
-
-  .client-modal-actions {
-    flex-direction: column;
-  }
-
-  .client-modal-actions button {
-    width: 100%;
-  }
-
-  .dashboard-panel {
-    padding: 18px;
-  }
-
-  .stats {
-    grid-template-columns: 1fr;
-  }
-
-  .stat-card {
-    padding: 18px;
-  }
-
-  .activity-item {
-     
 /* =====================================
-   ESPACE COMPTE ET DECONNEXION
+   ESPACE COMPTE ET DÉCONNEXION
 ===================================== */
 
 .df-account {
@@ -1032,38 +981,13 @@ footer {
 }
 
 .df-logout:disabled {
-  opacity: .6;
+  opacity: 0.6;
   cursor: wait;
 }
 
-html {
-  scroll-padding-top: 90px;
-}
-
-@media (max-width: 600px) {
-  .df-account {
-    flex-direction: column;
-  }
-
-  .df-account-email {
-    max-width: 100%;
-    text-align: center;
-  }
-
-  .navigation {
-    position: relative;
-  }
-}
-
 /* =====================================
-   MENU COMPTE DEV​ISFLOW
+   MENU COMPTE DEVISFLOW
 ===================================== */
-
-.header {
-  position: relative;
-  padding-right: 230px;
-  padding-left: 230px;
-}
 
 .account-menu {
   position: absolute;
@@ -1134,7 +1058,7 @@ html {
   background: #172338;
   border: 1px solid #40516c;
   border-radius: 14px;
-  box-shadow: 0 18px 45px rgba(0,0,0,.4);
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.4);
 }
 
 .account-dropdown[hidden] {
@@ -1191,6 +1115,8 @@ html {
   color: #f87171;
 }
 
+/* FENÊTRE MOT DE PASSE */
+
 .account-dialog-overlay {
   position: fixed;
   inset: 0;
@@ -1199,7 +1125,7 @@ html {
   align-items: center;
   justify-content: center;
   padding: 18px;
-  background: rgba(2, 6, 23, .82);
+  background: rgba(2, 6, 23, 0.82);
   backdrop-filter: blur(6px);
 }
 
@@ -1211,7 +1137,7 @@ html {
   background: #172338;
   border: 1px solid #40516c;
   border-radius: 16px;
-  box-shadow: 0 20px 60px rgba(0,0,0,.4);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
 }
 
 .account-dialog h2 {
@@ -1248,11 +1174,14 @@ html {
   margin-top: 12px;
 }
 
+/* NOTIFICATIONS */
+
 .account-toast {
   position: fixed;
   right: 20px;
   bottom: 20px;
   z-index: 11000;
+  max-width: min(90vw, 400px);
   padding: 14px 20px;
   background: #172338;
   border: 1px solid #40516c;
@@ -1260,7 +1189,7 @@ html {
   color: white;
   opacity: 0;
   transform: translateY(10px);
-  transition: .2s ease;
+  transition: 0.2s ease;
   pointer-events: none;
 }
 
@@ -1269,7 +1198,63 @@ html {
   transform: translateY(0);
 }
 
+/* =====================================
+   RESPONSIVE TABLETTES
+===================================== */
+
+@media (max-width: 900px) {
+  .header {
+    padding-left: 180px;
+    padding-right: 180px;
+  }
+
+  .item-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .item-field.description-field {
+    grid-column: 1 / -1;
+  }
+
+  .item-row .remove-item {
+    grid-column: 1 / -1;
+  }
+}
+
+/* =====================================
+   RESPONSIVE MOBILES
+===================================== */
+
 @media (max-width: 750px) {
+  .container {
+    width: 94%;
+  }
+
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .navigation {
+    gap: 8px;
+  }
+
+  .navigation a {
+    padding: 7px 9px;
+    font-size: 13px;
+  }
+
+  .panel {
+    padding: 20px;
+  }
+
+  .logo {
+    font-size: 32px;
+  }
+
+  .dashboard-welcome h2 {
+    font-size: 24px;
+  }
+
   .header {
     padding: 25px 15px 85px;
   }
@@ -1284,9 +1269,166 @@ html {
   .account-trigger-text {
     max-width: 180px;
   }
+
+  .navigation {
+    position: relative;
+  }
 }
 
+@media (max-width: 600px) {
+  .container {
+    width: 94%;
+    margin: 20px auto;
+  }
+
+  .panel {
+    padding: 17px;
+    border-radius: 13px;
+  }
+
+  .dashboard-panel {
+    padding: 18px;
+  }
+
+  .dashboard-welcome {
     align-items: flex-start;
     flex-direction: column;
+    margin-bottom: 22px;
+  }
+
+  .dashboard-welcome h2 {
+    font-size: 23px;
+  }
+
+  .dashboard-date {
+    width: 100%;
+  }
+
+  .stats {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .stat-card {
+    padding: 18px;
+  }
+
+  .stat-card h3 {
+    font-size: 25px;
+  }
+
+  .activity-item {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .activity-amount {
+    white-space: normal;
+  }
+
+  .item-row {
+    grid-template-columns: 1fr;
+  }
+
+  .item-field.description-field,
+  .item-row .remove-item {
+    grid-column: auto;
+  }
+
+  .total-preview {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .client-modal-overlay {
+    padding: 10px;
+    align-items: flex-start;
+  }
+
+  .client-modal {
+    max-height: 95vh;
+    padding: 22px 16px;
+    margin: auto 0;
+  }
+
+  .client-modal-header h2 {
+    font-size: 22px;
+  }
+
+  .client-modal-contact {
+    grid-template-columns: 1fr;
+  }
+
+  .client-modal-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .client-modal-stat {
+    padding: 13px;
+  }
+
+  .client-modal-stat strong {
+    font-size: 20px;
+  }
+
+  .client-modal-actions {
+    flex-direction: column;
+  }
+
+  .client-modal-actions button {
+    width: 100%;
+  }
+
+  .login-container {
+    margin: 35px auto;
+    padding: 25px 20px;
+  }
+
+  .account-dialog {
+    padding: 24px 18px;
+  }
+
+  .account-toast {
+    right: 5%;
+    bottom: 12px;
+  }
+
+  footer {
+    padding: 20px 12px;
+  }
+}
+
+/* PETITS ÉCRANS */
+
+@media (max-width: 360px) {
+  .logo {
+    font-size: 28px;
+  }
+
+  .navigation {
+    gap: 5px;
+    padding: 10px 5px;
+  }
+
+  .navigation a {
+    padding: 6px 7px;
+    font-size: 12px;
+  }
+
+  .panel h2 {
+    font-size: 20px;
+  }
+}
+
+/* RÉDUCTION DES ANIMATIONS */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
